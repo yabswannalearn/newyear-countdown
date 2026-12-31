@@ -1,4 +1,4 @@
-import { formatPhClock, getTarget, splitDuration } from './time.js';
+import { formatPhClock, getNearestYear, getTarget, splitDuration } from './time.js';
 import {
   DEFAULTS,
   cleanFamilyName,
@@ -148,7 +148,18 @@ function refresh() {
 
 function startPreview() {
   const now = Date.now();
-  state.preview = { year: getTarget(now).year, time: now + PREVIEW_LEAD_MS };
+  const time = now + PREVIEW_LEAD_MS;
+  showPreview({ year: getTarget(now).year, time, endsAt: time + PREVIEW_SHOW_MS });
+}
+
+/** Goes straight to the midnight screen and stays there, for taking pictures. */
+function startPhotoMode() {
+  const now = Date.now();
+  showPreview({ year: getNearestYear(now), time: now, endsAt: Infinity });
+}
+
+function showPreview(preview) {
+  state.preview = preview;
   $('#stop-preview').hidden = false;
   closePanel();
   refresh();
@@ -157,7 +168,7 @@ function startPreview() {
 function isPreviewOver(now) {
   const realLeft = getTarget(now).time - now;
   const isRealMidnightClose = realLeft > 0 && realLeft <= PREVIEW_GUARD_MS;
-  return isRealMidnightClose || now > state.preview.time + PREVIEW_SHOW_MS;
+  return isRealMidnightClose || now > state.preview.endsAt;
 }
 
 function stopPreview() {
@@ -394,6 +405,7 @@ function bindEvents() {
   $('#enter-fullscreen').addEventListener('click', enterFullscreen);
   $('#enter-fullscreen').hidden = !document.fullscreenEnabled;
   $('#preview').addEventListener('click', startPreview);
+  $('#photo-mode').addEventListener('click', startPhotoMode);
   $('#stop-preview').addEventListener('click', () => {
     stopPreview();
     refresh();

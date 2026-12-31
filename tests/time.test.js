@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getTarget, splitDuration, formatPhClock } from '../js/time.js';
+import { getTarget, getNearestYear, splitDuration, formatPhClock } from '../js/time.js';
 
 const at = (iso) => new Date(iso).getTime();
 const midnight = at('2027-01-01T00:00:00+08:00');
@@ -20,6 +20,11 @@ test('stays on 2027 from midnight until the end of January 1', () => {
 
 test('moves on to the next year on January 2', () => {
   assert.equal(getTarget(at('2027-01-02T00:00:00+08:00')).year, 2028);
+});
+
+test('photo mode shows 2027 both before and in the days after New Year', () => {
+  assert.equal(getNearestYear(at('2026-12-31T22:30:00+08:00')), 2027);
+  assert.equal(getNearestYear(at('2027-01-05T12:00:00+08:00')), 2027);
 });
 
 test('splits a duration into units', () => {

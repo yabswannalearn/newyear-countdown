@@ -1,4 +1,5 @@
 const PH_OFFSET_MS = 8 * 60 * 60 * 1000; // Philippines is UTC+8 all year, no daylight saving
+const HALF_YEAR_MS = 182 * 24 * 60 * 60 * 1000;
 
 const phClock = new Intl.DateTimeFormat('en-US', {
   timeZone: 'Asia/Manila',
@@ -16,6 +17,11 @@ export function getTarget(now) {
   const isNewYearsDay = ph.getUTCMonth() === 0 && ph.getUTCDate() === 1;
   const year = ph.getUTCFullYear() + (isNewYearsDay ? 0 : 1);
   return { year, time: newYearInstant(year) };
+}
+
+/** The year of the closest New Year, so photos taken on January 2 still say the year that just began. */
+export function getNearestYear(now) {
+  return new Date(now + PH_OFFSET_MS + HALF_YEAR_MS).getUTCFullYear();
 }
 
 /** Rounds up, so the display reaches zero exactly at the target and not a second early. */

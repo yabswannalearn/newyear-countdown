@@ -387,7 +387,8 @@ button {
   right: calc(var(--panel-width) + 1.25rem);
 }
 
-[data-phase='start'] .bar {
+[data-phase='start'] .bar,
+[data-phase='celebrating'] #photo-mode {
   display: none;
 }
 
