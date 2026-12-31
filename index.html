@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Year Countdown</title>
+  <meta name="description" content="Family countdown to the New Year, on Philippine time.">
+  <meta name="theme-color" content="#0b1a1e">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-phase="start">
+  <div id="photo" class="layer photo" hidden></div>
+  <canvas id="parol" class="layer" aria-hidden="true"></canvas>
+  <canvas id="gold" class="layer" aria-hidden="true"></canvas>
+  <canvas id="fireworks" class="layer" aria-hidden="true"></canvas>
+
+  <main class="stage">
+    <form id="start" class="start" autocomplete="off">
+      <label for="family-input">Who is counting down?</label>
+      <input id="family-input" name="family" type="text" maxlength="40" required placeholder="Your family name" spellcheck="false">
+      <button type="submit" class="primary">Start countdown</button>
+    </form>
+
+    <section class="countdown">
+      <h1 class="family-name"></h1>
+      <div id="timer" class="timer" role="timer">
+        <div class="unit" data-unit="days"><span class="digits"></span><span class="unit-label">days</span></div>
+        <div class="unit" data-unit="hours"><span class="digits"></span><span class="unit-label">hours</span></div>
+        <div class="unit" data-unit="minutes"><span class="digits"></span><span class="unit-label">minutes</span></div>
+        <div class="unit" data-unit="seconds"><span class="digits"></span><span class="unit-label">seconds</span></div>
+      </div>
+      <p class="caption"><span>until <span class="target-year"></span></span><span id="clock"></span></p>
+    </section>
+
+    <section class="final" aria-live="assertive"><span id="final-number"></span></section>
+
+    <section class="celebration">
+      <p class="wish">Happy New Year</p>
+      <p class="year target-year"></p>
+      <p class="family-name"></p>
+    </section>
+  </main>
+
+  <p id="sound-hint" class="sound-hint" hidden>Click or press any key to turn on sound</p>
+
+  <nav class="bar" aria-label="Countdown controls">
+    <button type="button" id="stop-preview" hidden>Stop preview</button>
+    <button type="button" id="toggle-fireworks"></button>
+    <button type="button" id="toggle-sound"></button>
+    <button type="button" id="toggle-fullscreen">Full screen</button>
+    <button type="button" id="open-panel" aria-controls="panel" aria-expanded="false">Customize</button>
+  </nav>
+
+  <aside id="panel" class="panel" aria-label="Customize" hidden>
+    <header>
+      <h2>Customize</h2>
+      <button type="button" id="close-panel">Done</button>
+    </header>
+
+    <form id="settings">
+      <div class="field">
+        <label for="timer-color">Timer color</label>
+        <div class="colors"><span class="swatches" data-for="timerColor"></span><input id="timer-color" name="timerColor" type="color"></div>
+      </div>
+      <div class="field">
+        <label for="text-color">Name and text color</label>
+        <div class="colors"><span class="swatches" data-for="textColor"></span><input id="text-color" name="textColor" type="color"></div>
+      </div>
+      <div class="field">
+        <label for="timer-scale">Timer size <output id="scale-output"></output></label>
+        <input id="timer-scale" name="timerScale" type="range" min="50" max="130" step="5">
+      </div>
+      <fieldset class="field">
+        <legend>Background</legend>
+        <label class="choice"><input type="radio" name="background" value="parol-gold"> Parol lanterns and gold leaf</label>
+        <label class="choice"><input type="radio" name="background" value="parol"> Parol lanterns</label>
+        <label class="choice"><input type="radio" name="background" value="gold"> Gold leaf</label>
+        <label class="choice"><input type="radio" name="background" value="plain"> Plain color</label>
+        <label class="choice"><input type="radio" name="background" value="photo"> Your own photo</label>
+      </fieldset>
+      <div class="field" id="photo-field" hidden>
+        <label for="photo-input">Choose a photo</label>
+        <input id="photo-input" type="file" accept="image/*">
+        <p id="photo-error" class="error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="background-color">Background color</label>
+        <div class="colors"><span class="swatches" data-for="backgroundColor"></span><input id="background-color" name="backgroundColor" type="color"></div>
+      </div>
+    </form>
+
+    <div class="panel-actions">
+      <button type="button" id="preview" class="primary">Preview midnight</button>
+      <button type="button" id="change-family">Change family name</button>
+      <button type="button" id="reset">Reset to defaults</button>
+    </div>
+  </aside>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

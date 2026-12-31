@@ -1,0 +1,525 @@
+@font-face {
+  font-family: 'Gloock';
+  src: url('/fonts/gloock.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  src: url('/fonts/sofia-sans-extra-condensed.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  --timer-color: #f5c25b;
+  --text-color: #f3e4c1;
+  --background-color: #0b1a1e;
+  --timer-scale: 1;
+  --name-length: 12;
+
+  --panel-surface: #10262b;
+  --panel-text: #f3e4c1;
+  --panel-line: #35525a;
+  --action: #f5c25b;
+  --panel-width: 340px;
+
+  /* 1% of the stage. The stage narrows when the panel is open. */
+  --w: 1vw;
+  --h: 1vh;
+
+  --display: 'Gloock', Georgia, serif;
+  --sans: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+}
+
+@supports (width: 1cqw) {
+  :root {
+    --w: 1cqw;
+    --h: 1cqh;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--background-color);
+  color: var(--text-color);
+  font-family: var(--sans);
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+  font-weight: inherit;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
+}
+
+/* Background layers */
+
+.layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+#parol {
+  transition: opacity 1s;
+}
+
+/* Lets the last seconds and the fireworks stand out */
+[data-phase='final'] #parol,
+[data-phase='celebrating'] #parol {
+  opacity: 0.35;
+}
+
+.photo {
+  background-position: center;
+  background-size: cover;
+}
+
+.photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.45);
+}
+
+/* Stage: one section is shown per phase */
+
+.stage {
+  position: relative;
+  height: 100%;
+  container-type: size;
+}
+
+.panel-open .stage {
+  margin-right: var(--panel-width);
+}
+
+.stage > * {
+  display: none;
+  position: absolute;
+  inset: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+[data-phase='start'] .start,
+[data-phase='counting'] .countdown,
+[data-phase='final'] .final,
+[data-phase='celebrating'] .celebration {
+  display: flex;
+}
+
+/* Start screen */
+
+.start {
+  gap: 1.75rem;
+  padding: 1.5rem;
+}
+
+.start label {
+  font-family: var(--display);
+  font-size: clamp(2rem, calc(4.6 * var(--w)), 5rem);
+  line-height: 1.1;
+}
+
+.start input {
+  width: min(100%, 22em);
+  padding: 0.3em 0.5em;
+  border: 0;
+  border-bottom: 3px solid var(--text-color);
+  border-radius: 0;
+  background: rgb(11 26 30 / 0.8);
+  font-size: clamp(1.75rem, calc(2.6 * var(--w)), 3rem);
+  text-align: center;
+}
+
+.start input::placeholder {
+  color: #a9a48f;
+}
+
+.start input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--action);
+}
+
+.primary {
+  padding: 0.55em 1.4em;
+  border: 0;
+  border-radius: 4px;
+  background: var(--action);
+  color: #1a1406;
+  font-weight: 700;
+}
+
+.primary:hover {
+  background: #ffd57d;
+}
+
+.start .primary {
+  font-size: 1.625rem;
+}
+
+/* Countdown */
+
+/* Moves the name clear of the lanterns along the top */
+[data-background^='parol'] .countdown {
+  padding-top: calc(12 * var(--h));
+}
+
+.family-name {
+  max-width: 94%;
+  font-family: var(--display);
+  font-size: min(calc(6.4 * var(--w)), calc(13 * var(--h)), calc(165 * var(--w) / var(--name-length)));
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.timer {
+  --size: calc(min(calc(23 * var(--w)), calc(46 * var(--h))) * var(--timer-scale));
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--size) * 0.2);
+  margin-top: calc(var(--size) * 0.06);
+  color: var(--timer-color);
+}
+
+.timer.has-days {
+  --size: calc(min(calc(16 * var(--w)), calc(46 * var(--h))) * var(--timer-scale));
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.digits {
+  display: flex;
+  font-size: var(--size);
+  font-weight: 700;
+  line-height: 0.86;
+}
+
+/* Fixed-width cells keep the timer from shifting as digits change */
+.digits span {
+  width: 0.44em;
+  text-align: center;
+}
+
+.unit-label {
+  color: var(--text-color);
+  margin-top: calc(var(--size) * -0.06);
+  font-size: max(1.125rem, calc(var(--size) * 0.1));
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.6em;
+  margin-top: 1em;
+  font-size: max(1.25rem, min(calc(2.3 * var(--w)), calc(5 * var(--h))));
+}
+
+/* Last ten seconds */
+
+.final {
+  color: var(--timer-color);
+  font-size: min(calc(70 * var(--w)), calc(105 * var(--h)));
+  font-weight: 800;
+  line-height: 0.8;
+}
+
+.final span {
+  animation: land 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes land {
+  from {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+/* Midnight */
+
+.wish {
+  font-family: var(--display);
+  font-size: min(calc(9.5 * var(--w)), calc(19 * var(--h)));
+  line-height: 1.1;
+}
+
+.year {
+  color: var(--timer-color);
+  font-size: min(calc(30 * var(--w)), calc(50 * var(--h)));
+  font-weight: 800;
+  line-height: 0.88;
+}
+
+.celebration > * {
+  text-shadow: 0 0 0.25em rgb(0 0 0 / 0.75);
+}
+
+/* Controls: they fade out when nobody touches the mouse */
+
+.bar {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  transition: opacity 300ms;
+}
+
+.panel-open .bar {
+  right: calc(var(--panel-width) + 1.25rem);
+}
+
+[data-phase='start'] .bar {
+  display: none;
+}
+
+.idle .bar:not(:focus-within) {
+  opacity: 0;
+}
+
+.idle:not([data-phase='start']) {
+  cursor: none;
+}
+
+.bar button,
+.panel button:not(.primary, .swatch) {
+  padding: 0.4em 0.9em;
+  border: 1px solid var(--panel-line);
+  border-radius: 4px;
+  background: var(--panel-surface);
+  color: var(--panel-text);
+}
+
+.bar button:hover,
+.panel button:not(.primary, .swatch):hover {
+  border-color: var(--panel-text);
+}
+
+.sound-hint {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  padding: 0.4em 0.9em;
+  border-radius: 4px;
+  background: var(--action);
+  color: #1a1406;
+  font-weight: 600;
+}
+
+[data-phase='start'] .sound-hint {
+  display: none;
+}
+
+/* Customize panel */
+
+.panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: var(--panel-width);
+  max-width: 100vw;
+  padding: 1.25rem;
+  overflow-y: auto;
+  border-left: 1px solid var(--panel-line);
+  background: var(--panel-surface);
+  color: var(--panel-text);
+}
+
+.panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.panel h2 {
+  font-family: var(--display);
+  font-size: 1.75rem;
+}
+
+.field {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.field > label,
+.field legend {
+  display: block;
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.field output {
+  font-weight: 400;
+}
+
+.colors,
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.swatch {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--panel-line);
+  border-radius: 4px;
+}
+
+input[type='color'] {
+  width: 48px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--panel-text);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+input[type='range'] {
+  width: 100%;
+}
+
+input[type='range'],
+input[type='radio'] {
+  accent-color: var(--action);
+}
+
+input[type='file'] {
+  max-width: 100%;
+  font-size: 1.125rem;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  cursor: pointer;
+}
+
+.choice input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.error {
+  color: #ff9d85;
+}
+
+.panel-actions {
+  display: grid;
+  gap: 0.6rem;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --panel-width: 100vw;
+  }
+
+  /* On phones the panel is a bottom sheet, so the timer stays visible above it */
+  .panel {
+    inset: auto 0 0 0;
+    height: 55dvh;
+    border-top: 1px solid var(--panel-line);
+    border-left: 0;
+  }
+
+  .panel-open .stage {
+    height: 45dvh;
+    margin-right: 0;
+  }
+
+  .panel-open .bar {
+    display: none;
+  }
+
+  .bar {
+    left: 0.75rem;
+    right: 0.75rem;
+    justify-content: center;
+    gap: 0.4rem;
+    font-size: 1.125rem;
+  }
+
+  .bar button {
+    padding: 0.55em 0.6em;
+  }
+
+  .sound-hint {
+    top: 1rem;
+    right: 1rem;
+    bottom: auto;
+    left: 1rem;
+    text-align: center;
+  }
+
+  .family-name {
+    font-size: min(calc(11 * var(--w)), calc(150 * var(--w) / var(--name-length)));
+  }
+
+  .wish {
+    font-size: calc(12.5 * var(--w));
+  }
+
+  .year {
+    font-size: calc(48 * var(--w));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .final span {
+    animation: none;
+  }
+
+  .bar {
+    transition: none;
+  }
+}
