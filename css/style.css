@@ -11,16 +11,44 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Limelight';
+  src: url('/fonts/limelight.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playball';
+  src: url('/fonts/playball.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Bungee';
+  src: url('/fonts/bungee.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Baloo 2';
+  src: url('/fonts/baloo-2.woff2') format('woff2');
+  font-display: swap;
+}
+
 :root {
   --timer-color: #f5c25b;
   --text-color: #f3e4c1;
   --background-color: #0b1a1e;
   --timer-scale: 1;
+  --text-scale: 1;
   --name-length: 12;
+  --top-length: 14;
+  --big-length: 4;
 
   --panel-surface: #10262b;
   --panel-text: #f3e4c1;
   --panel-line: #35525a;
+  --background-field: #0b1a1e;
   --action: #f5c25b;
   --panel-width: 340px;
 
@@ -38,6 +66,21 @@
     --h: 1cqh;
   }
 }
+
+/* Each font sets how wide its letters are, in em, so any choice still fits the screen */
+[data-text-font='classic'] { --text-font: 'Gloock', Georgia, serif; --text-width: 0.7; }
+[data-text-font='deco'] { --text-font: 'Limelight', Georgia, serif; --text-width: 0.7; }
+[data-text-font='script'] { --text-font: 'Playball', cursive; --text-width: 0.7; }
+[data-text-font='sign'] { --text-font: 'Bungee', sans-serif; --text-width: 0.72; }
+[data-text-font='rounded'] { --text-font: 'Baloo 2', sans-serif; --text-width: 0.62; }
+[data-text-font='condensed'] { --text-font: var(--sans); --text-width: 0.42; }
+
+[data-number-font='classic'] { --number-font: 'Gloock', Georgia, serif; --digit-width: 0.68; }
+[data-number-font='deco'] { --number-font: 'Limelight', Georgia, serif; --digit-width: 0.74; }
+[data-number-font='script'] { --number-font: 'Playball', cursive; --digit-width: 0.71; }
+[data-number-font='sign'] { --number-font: 'Bungee', sans-serif; --digit-width: 0.75; }
+[data-number-font='rounded'] { --number-font: 'Baloo 2', sans-serif; --digit-width: 0.63; }
+[data-number-font='condensed'] { --number-font: var(--sans); --digit-width: 0.44; }
 
 *,
 *::before,
@@ -59,6 +102,7 @@ body {
   font-family: var(--sans);
   font-size: 1.375rem;
   line-height: 1.25;
+  font-synthesis: none;
 }
 
 h1,
@@ -69,7 +113,8 @@ p {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
   color: inherit;
 }
@@ -87,19 +132,22 @@ button {
 
 .layer {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100vw;
   height: 100vh;
   pointer-events: none;
 }
 
-#parol {
+#designs {
   transition: opacity 1s;
 }
 
 /* Lets the last seconds and the fireworks stand out */
-[data-phase='final'] #parol,
-[data-phase='celebrating'] #parol {
+[data-phase='final'] #designs,
+[data-phase='celebrating'] #designs {
   opacity: 0.35;
 }
 
@@ -111,7 +159,10 @@ button {
 .photo::after {
   content: '';
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: rgb(0 0 0 / 0.45);
 }
 
@@ -130,7 +181,10 @@ button {
 .stage > * {
   display: none;
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -203,23 +257,22 @@ button {
 
 .family-name {
   max-width: 94%;
-  font-family: var(--display);
-  font-size: min(calc(6.4 * var(--w)), calc(13 * var(--h)), calc(165 * var(--w) / var(--name-length)));
+  font-family: var(--text-font);
+  font-size: min(calc(6.4 * var(--w) * var(--text-scale)), calc(13 * var(--h) * var(--text-scale)), calc(92 * var(--w) / (var(--name-length) * var(--text-width))));
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
 
 .timer {
-  --size: calc(min(calc(23 * var(--w)), calc(46 * var(--h))) * var(--timer-scale));
+  --size: calc(min(calc(10.1 * var(--w) / var(--digit-width)), calc(46 * var(--h))) * var(--timer-scale));
   display: flex;
   justify-content: center;
-  gap: calc(var(--size) * 0.2);
   margin-top: calc(var(--size) * 0.06);
   color: var(--timer-color);
 }
 
 .timer.has-days {
-  --size: calc(min(calc(16 * var(--w)), calc(46 * var(--h))) * var(--timer-scale));
+  --size: calc(min(calc(7 * var(--w) / var(--digit-width)), calc(46 * var(--h))) * var(--timer-scale));
 }
 
 .unit {
@@ -230,6 +283,7 @@ button {
 
 .digits {
   display: flex;
+  font-family: var(--number-font);
   font-size: var(--size);
   font-weight: 700;
   line-height: 0.86;
@@ -237,14 +291,18 @@ button {
 
 /* Fixed-width cells keep the timer from shifting as digits change */
 .digits span {
-  width: 0.44em;
+  width: calc(var(--digit-width) * 1em);
   text-align: center;
+}
+
+.unit:not([hidden]) ~ .unit {
+  margin-left: calc(var(--size) * 0.2);
 }
 
 .unit-label {
   color: var(--text-color);
   margin-top: calc(var(--size) * -0.06);
-  font-size: max(1.125rem, calc(var(--size) * 0.1));
+  font-size: max(1.125rem, calc(min(calc(2.3 * var(--w)), calc(4.6 * var(--h))) * var(--timer-scale)));
 }
 
 .caption {
@@ -260,7 +318,8 @@ button {
 
 .final {
   color: var(--timer-color);
-  font-size: min(calc(70 * var(--w)), calc(105 * var(--h)));
+  font-family: var(--number-font);
+  font-size: min(calc(29 * var(--w) / var(--digit-width)), calc(105 * var(--h)));
   font-weight: 800;
   line-height: 0.8;
 }
@@ -279,16 +338,32 @@ button {
 /* Midnight */
 
 .wish {
-  font-family: var(--display);
-  font-size: min(calc(9.5 * var(--w)), calc(19 * var(--h)));
+  max-width: 94%;
+  font-family: var(--text-font);
+  font-size: min(calc(9.5 * var(--w) * var(--text-scale)), calc(19 * var(--h) * var(--text-scale)), calc(92 * var(--w) / (var(--top-length) * var(--text-width))));
+  overflow-wrap: anywhere;
   line-height: 1.1;
 }
 
-.year {
+/* Shrinks with length down to a readable size, then wraps onto more lines */
+.big-text {
+  max-width: 94%;
   color: var(--timer-color);
-  font-size: min(calc(30 * var(--w)), calc(50 * var(--h)));
+  font-family: var(--number-font);
+  font-size: min(calc(30 * var(--w) * var(--text-scale)), calc(50 * var(--h) * var(--text-scale)), max(calc(4.8 * var(--w) / var(--digit-width)), calc(84 * var(--w) / (var(--big-length) * var(--digit-width)))));
   font-weight: 800;
-  line-height: 0.88;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* Shows the message while it is being typed */
+[data-phase='counting']:has(.message-fields input:focus) .countdown {
+  display: none;
+}
+
+[data-phase='counting']:has(.message-fields input:focus) .celebration {
+  display: flex;
 }
 
 .celebration > * {
@@ -300,7 +375,7 @@ button {
 .bar {
   position: fixed;
   right: 1.25rem;
-  bottom: 1.25rem;
+  bottom: 0.75rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -316,7 +391,7 @@ button {
   display: none;
 }
 
-.idle .bar:not(:focus-within) {
+.idle .bar {
   opacity: 0;
 }
 
@@ -325,7 +400,7 @@ button {
 }
 
 .bar button,
-.panel button:not(.primary, .swatch) {
+.panel button:not(.primary):not(.swatch) {
   padding: 0.4em 0.9em;
   border: 1px solid var(--panel-line);
   border-radius: 4px;
@@ -334,8 +409,14 @@ button {
 }
 
 .bar button:hover,
-.panel button:not(.primary, .swatch):hover {
+.panel button:not(.primary):not(.swatch):hover {
   border-color: var(--panel-text);
+}
+
+/* Full screen shows only the countdown. Esc brings the controls back. */
+:root:fullscreen .bar,
+:root:fullscreen .panel {
+  display: none;
 }
 
 .sound-hint {
@@ -357,11 +438,13 @@ button {
 
 .panel {
   position: fixed;
-  inset: 0 0 0 auto;
+  top: 0;
+  right: 0;
+  bottom: 0;
   width: var(--panel-width);
   max-width: 100vw;
-  padding: 1.25rem;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   border-left: 1px solid var(--panel-line);
   background: var(--panel-surface);
   color: var(--panel-text);
@@ -371,7 +454,14 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+}
+
+#settings {
+  flex: 1;
+  min-height: 0;
+  padding: 0 1.25rem;
+  overflow-y: auto;
 }
 
 .panel h2 {
@@ -385,7 +475,7 @@ button {
   border: 0;
 }
 
-.field > label,
+.field > label:not(.choice),
 .field legend {
   display: block;
   margin-bottom: 0.35rem;
@@ -427,13 +517,50 @@ input[type='range'] {
 }
 
 input[type='range'],
-input[type='radio'] {
+input[type='radio'],
+input[type='checkbox'] {
   accent-color: var(--action);
 }
 
 input[type='file'] {
   max-width: 100%;
   font-size: 1.125rem;
+}
+
+.group {
+  padding-top: 1rem;
+  border-top: 1px solid var(--panel-line);
+}
+
+.group legend {
+  float: left; /* keeps the heading under the dividing line */
+  width: 100%;
+  font-size: 1.5rem;
+}
+
+.group > label:not(.choice) {
+  font-weight: 400;
+  clear: both;
+  margin-top: 0.5rem;
+}
+
+.group select,
+.message-fields input {
+  width: 100%;
+  padding: 0.3em 0.5em;
+  border: 1px solid var(--panel-line);
+  border-radius: 4px;
+  background: var(--background-field);
+}
+
+.message-fields input::placeholder {
+  color: #a9a48f;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 0.4rem;
 }
 
 .choice {
@@ -456,7 +583,14 @@ input[type='file'] {
 
 .panel-actions {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 0.6rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--panel-line);
+}
+
+.panel-actions .primary {
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 700px) {
@@ -466,13 +600,16 @@ input[type='file'] {
 
   /* On phones the panel is a bottom sheet, so the timer stays visible above it */
   .panel {
-    inset: auto 0 0 0;
+    top: auto;
+    left: 0;
+    height: 55vh;
     height: 55dvh;
     border-top: 1px solid var(--panel-line);
     border-left: 0;
   }
 
   .panel-open .stage {
+    height: 45vh;
     height: 45dvh;
     margin-right: 0;
   }
@@ -502,15 +639,25 @@ input[type='file'] {
   }
 
   .family-name {
-    font-size: min(calc(11 * var(--w)), calc(150 * var(--w) / var(--name-length)));
+    font-size: min(calc(11 * var(--w) * var(--text-scale)), calc(92 * var(--w) / (var(--name-length) * var(--text-width))));
   }
 
   .wish {
-    font-size: calc(12.5 * var(--w));
+    font-size: min(calc(12.5 * var(--w) * var(--text-scale)), calc(92 * var(--w) / (var(--top-length) * var(--text-width))));
   }
 
-  .year {
-    font-size: calc(48 * var(--w));
+  .big-text {
+    font-size: min(calc(48 * var(--w) * var(--text-scale)), max(calc(7.5 * var(--w) / var(--digit-width)), calc(84 * var(--w) / (var(--big-length) * var(--digit-width)))));
+  }
+}
+
+/* Phones held sideways: controls move to the top so they never cover the text */
+@media (max-height: 600px) {
+  .bar,
+  .sound-hint {
+    top: 0.4rem;
+    bottom: auto;
+    font-size: 1rem;
   }
 }
 

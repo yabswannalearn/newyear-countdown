@@ -29,7 +29,7 @@ export function createSound() {
 
   async function unlock() {
     try {
-      engine ??= createEngine(muted);
+      if (!engine) engine = createEngine(muted);
       if (!engine) return false;
       // Without a user gesture resume() can stay pending forever.
       await Promise.race([engine.context.resume(), wait(RESUME_TIMEOUT_MS)]);
@@ -223,7 +223,7 @@ function releaseVoice(voice) {
 // --- Setup and helpers ---
 
 function createEngine(muted) {
-  const AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+  const AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!AudioContextClass) return null;
 
   const context = new AudioContextClass();

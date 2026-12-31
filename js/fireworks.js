@@ -155,7 +155,7 @@ export function createFireworks(canvas, { onLaunch, onBurst } = {}) {
       age: 0,
       rise: rand(0.95, 1.45),
     });
-    onLaunch?.();
+    if (onLaunch) onLaunch();
   }
 
   function launchSingle() {
@@ -230,7 +230,7 @@ export function createFireworks(canvas, { onLaunch, onBurst } = {}) {
     };
     const names = ['peony', 'peony', 'peony', 'chrysanthemum', 'chrysanthemum', 'chrysanthemum', 'willow', 'palm', 'ring', 'crossette', 'crackle', 'crackle'];
     shellTypes[pick(names)]();
-    onBurst?.(size, clamp((x / width) * 2 - 1, -1, 1));
+    if (onBurst) onBurst(size, clamp((x / width) * 2 - 1, -1, 1));
   }
 
   function splitCrossette(burst) {

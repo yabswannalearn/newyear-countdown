@@ -13,7 +13,7 @@
 </head>
 <body data-phase="start">
   <div id="photo" class="layer photo" hidden></div>
-  <canvas id="parol" class="layer" aria-hidden="true"></canvas>
+  <div id="designs" class="layer" aria-hidden="true"></div>
   <canvas id="gold" class="layer" aria-hidden="true"></canvas>
   <canvas id="fireworks" class="layer" aria-hidden="true"></canvas>
 
@@ -38,19 +38,19 @@
     <section class="final" aria-live="assertive"><span id="final-number"></span></section>
 
     <section class="celebration">
-      <p class="wish">Happy New Year</p>
-      <p class="year target-year"></p>
+      <p id="top-line" class="wish"></p>
+      <p id="big-text" class="big-text"></p>
       <p class="family-name"></p>
     </section>
   </main>
 
-  <p id="sound-hint" class="sound-hint" hidden>Click or press any key to turn on sound</p>
+  <p id="sound-hint" class="sound-hint" hidden>Tap, click or press any key to turn on sound</p>
 
   <nav class="bar" aria-label="Countdown controls">
     <button type="button" id="stop-preview" hidden>Stop preview</button>
     <button type="button" id="toggle-fireworks"></button>
     <button type="button" id="toggle-sound"></button>
-    <button type="button" id="toggle-fullscreen">Full screen</button>
+    <button type="button" id="enter-fullscreen">Full screen</button>
     <button type="button" id="open-panel" aria-controls="panel" aria-expanded="false">Customize</button>
   </nav>
 
@@ -61,25 +61,19 @@
     </header>
 
     <form id="settings">
-      <div class="field">
-        <label for="timer-color">Timer color</label>
-        <div class="colors"><span class="swatches" data-for="timerColor"></span><input id="timer-color" name="timerColor" type="color"></div>
-      </div>
-      <div class="field">
-        <label for="text-color">Name and text color</label>
-        <div class="colors"><span class="swatches" data-for="textColor"></span><input id="text-color" name="textColor" type="color"></div>
-      </div>
-      <div class="field">
-        <label for="timer-scale">Timer size <output id="scale-output"></output></label>
-        <input id="timer-scale" name="timerScale" type="range" min="50" max="130" step="5">
-      </div>
       <fieldset class="field">
         <legend>Background</legend>
-        <label class="choice"><input type="radio" name="background" value="parol-gold"> Parol lanterns and gold leaf</label>
-        <label class="choice"><input type="radio" name="background" value="parol"> Parol lanterns</label>
-        <label class="choice"><input type="radio" name="background" value="gold"> Gold leaf</label>
-        <label class="choice"><input type="radio" name="background" value="plain"> Plain color</label>
-        <label class="choice"><input type="radio" name="background" value="photo"> Your own photo</label>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="background" value="parol"> Parol lanterns</label>
+          <label class="choice"><input type="radio" name="background" value="bay"> Manila Bay</label>
+          <label class="choice"><input type="radio" name="background" value="fiesta"> Fiesta</label>
+          <label class="choice"><input type="radio" name="background" value="capiz"> Capiz window</label>
+          <label class="choice"><input type="radio" name="background" value="deco"> Art deco</label>
+          <label class="choice"><input type="radio" name="background" value="jeepney"> Jeepney</label>
+          <label class="choice"><input type="radio" name="background" value="plain"> Plain color</label>
+          <label class="choice"><input type="radio" name="background" value="photo"> Your photo</label>
+        </div>
+        <label class="choice"><input type="checkbox" name="goldLeaf"> Falling gold leaf</label>
       </fieldset>
       <div class="field" id="photo-field" hidden>
         <label for="photo-input">Choose a photo</label>
@@ -90,12 +84,54 @@
         <label for="background-color">Background color</label>
         <div class="colors"><span class="swatches" data-for="backgroundColor"></span><input id="background-color" name="backgroundColor" type="color"></div>
       </div>
+
+      <fieldset class="field group">
+        <legend>Timer</legend>
+        <label for="number-font">Font</label>
+        <select id="number-font" name="numberFont">
+          <option value="classic">Classic</option>
+          <option value="deco">Art deco</option>
+          <option value="script">Script</option>
+          <option value="sign">Jeepney sign</option>
+          <option value="rounded">Rounded</option>
+          <option value="condensed">Condensed</option>
+        </select>
+        <label for="timer-color">Color</label>
+        <div class="colors"><span class="swatches" data-for="timerColor"></span><input id="timer-color" name="timerColor" type="color"></div>
+        <label for="timer-scale">Size <output id="timer-scale-output"></output></label>
+        <input id="timer-scale" name="timerScale" type="range" min="50" max="130" step="5">
+      </fieldset>
+
+      <fieldset class="field group">
+        <legend>Family name and text</legend>
+        <label for="text-font">Font</label>
+        <select id="text-font" name="textFont">
+          <option value="classic">Classic</option>
+          <option value="deco">Art deco</option>
+          <option value="script">Script</option>
+          <option value="sign">Jeepney sign</option>
+          <option value="rounded">Rounded</option>
+          <option value="condensed">Condensed</option>
+        </select>
+        <label for="text-color">Color</label>
+        <div class="colors"><span class="swatches" data-for="textColor"></span><input id="text-color" name="textColor" type="color"></div>
+        <label for="text-scale">Size <output id="text-scale-output"></output></label>
+        <input id="text-scale" name="textScale" type="range" min="60" max="120" step="5">
+      </fieldset>
+
+      <fieldset class="field group message-fields">
+        <legend>Midnight message</legend>
+        <label for="top-line-input">Small text on top</label>
+        <input id="top-line-input" name="topLine" type="text" maxlength="40" placeholder="Leave empty to hide">
+        <label for="big-text-input">Big text</label>
+        <input id="big-text-input" name="bigText" type="text" maxlength="40">
+      </fieldset>
     </form>
 
     <div class="panel-actions">
       <button type="button" id="preview" class="primary">Preview midnight</button>
-      <button type="button" id="change-family">Change family name</button>
-      <button type="button" id="reset">Reset to defaults</button>
+      <button type="button" id="change-family">Change name</button>
+      <button type="button" id="reset">Reset</button>
     </div>
   </aside>
 

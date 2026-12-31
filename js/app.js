@@ -12,6 +12,11 @@ import {
 } from './settings.js';
 import { photoToDataUrl } from './photo.js';
 import { createParol } from './backgrounds/parol.js';
+import { createBay } from './backgrounds/bay.js';
+import { createFiesta } from './backgrounds/fiesta.js';
+import { createCapiz } from './backgrounds/capiz.js';
+import { createDeco } from './backgrounds/deco.js';
+import { createJeepney } from './backgrounds/jeepney.js';
 import { createGold } from './backgrounds/gold.js';
 import { createFireworks } from './fireworks.js';
 import { createSound } from './sound.js';
@@ -21,6 +26,16 @@ const UPDATE_MS = 100;
 const IDLE_MS = 3000;
 const PREVIEW_LEAD_MS = 12_000;
 const PREVIEW_SHOW_MS = 30_000;
+const PREVIEW_GUARD_MS = 15_000; // a preview never covers the real last seconds
+
+const DESIGNS = {
+  parol: createParol,
+  bay: createBay,
+  fiesta: createFiesta,
+  capiz: createCapiz,
+  deco: createDeco,
+  jeepney: createJeepney,
+};
 
 const SWATCHES = {
   timerColor: ['#f5c25b', '#f7ecd4', '#e2533a', '#5fb57c', '#e06a9f'],
@@ -38,7 +53,7 @@ const panel = $('#panel');
 const photoLayer = $('#photo');
 
 const sound = createSound();
-const parol = createParol($('#parol'));
+const loadedDesigns = {};
 const gold = createGold($('#gold'));
 const fireworks = createFireworks($('#fireworks'), { onLaunch: sound.launch, onBurst: sound.burst });
 
@@ -50,6 +65,7 @@ const state = {
   lastSecond: null,
   preview: null,
   fireworksRunning: false,
+  design: null,
 };
 
 // Countdown
@@ -78,12 +94,13 @@ function syncFireworks() {
 }
 
 function renderDigits(unit, value) {
-  const cells = [...String(value).padStart(2, '0')].map((digit) => {
+  const digits = $(`[data-unit='${unit}'] .digits`);
+  digits.textContent = '';
+  for (const digit of String(value).padStart(2, '0')) {
     const cell = document.createElement('span');
     cell.textContent = digit;
-    return cell;
-  });
-  $(`[data-unit='${unit}'] .digits`).replaceChildren(...cells);
+    digits.append(cell);
+  }
 }
 
 function renderTimer(left) {
@@ -101,17 +118,20 @@ function renderFinalNumber(seconds) {
 
 function update() {
   if (state.phase === 'start') return;
+  syncSoundHint();
   const now = Date.now();
-  if (state.preview && now > state.preview.time + PREVIEW_SHOW_MS) stopPreview();
+  if (state.preview && isPreviewOver(now)) stopPreview();
 
-  const target = state.preview ?? getTarget(now);
+  const target = state.preview || getTarget(now);
   const left = splitDuration(target.time - now);
   if (left.totalSeconds === state.lastSecond) return;
   state.lastSecond = left.totalSeconds;
 
   $$('.target-year').forEach((element) => (element.textContent = target.year));
   $('#clock').textContent = `${formatPhClock(now)} in the Philippines`;
-  setPhase(phaseFor(left.totalSeconds));
+  const phase = phaseFor(left.totalSeconds);
+  if (phase !== state.phase) renderMessage();
+  setPhase(phase);
   if (state.phase === 'counting') renderTimer(left);
   if (state.phase === 'final') {
     renderFinalNumber(left.totalSeconds);
@@ -134,6 +154,12 @@ function startPreview() {
   refresh();
 }
 
+function isPreviewOver(now) {
+  const realLeft = getTarget(now).time - now;
+  const isRealMidnightClose = realLeft > 0 && realLeft <= PREVIEW_GUARD_MS;
+  return isRealMidnightClose || now > state.preview.time + PREVIEW_SHOW_MS;
+}
+
 function stopPreview() {
   state.preview = null;
   $('#stop-preview').hidden = true;
@@ -142,20 +168,50 @@ function stopPreview() {
 
 // Look
 
+function renderMessage() {
+  const year = String((state.preview || getTarget(Date.now())).year);
+  const topLine = state.settings.topLine.trim();
+  const bigText = state.settings.bigText.trim() || year;
+  const root = document.documentElement.style;
+  $('#top-line').textContent = topLine;
+  $('#top-line').hidden = !topLine;
+  $('#big-text').textContent = bigText;
+  root.setProperty('--top-length', topLine.length || 1);
+  root.setProperty('--big-length', bigText.length);
+  $('#big-text-input').placeholder = year;
+}
+
+function loadDesign(name) {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'layer';
+  $('#designs').append(canvas);
+  return DESIGNS[name](canvas);
+}
+
+function showDesign(name) {
+  if (name === state.design) return;
+  if (loadedDesigns[state.design]) loadedDesigns[state.design].stop();
+  state.design = name;
+  if (!DESIGNS[name]) return; // plain color or photo
+  if (!loadedDesigns[name]) loadedDesigns[name] = loadDesign(name);
+  loadedDesigns[name].start();
+}
+
 function applySettings() {
   const { settings } = state;
+  renderMessage();
   const root = document.documentElement.style;
   root.setProperty('--timer-color', settings.timerColor);
   root.setProperty('--text-color', settings.textColor);
   root.setProperty('--background-color', settings.backgroundColor);
   root.setProperty('--timer-scale', settings.timerScale / 100);
+  root.setProperty('--text-scale', settings.textScale / 100);
 
   document.body.dataset.background = settings.background;
-  const showsParol = settings.background === 'parol' || settings.background === 'parol-gold';
-  const showsGold = settings.background === 'gold' || settings.background === 'parol-gold';
-  if (showsParol) parol.start();
-  else parol.stop();
-  if (showsGold) gold.start();
+  document.body.dataset.numberFont = settings.numberFont;
+  document.body.dataset.textFont = settings.textFont;
+  showDesign(settings.background);
+  if (settings.goldLeaf) gold.start();
   else gold.stop();
 
   photoLayer.hidden = settings.background !== 'photo' || !state.photo;
@@ -169,14 +225,18 @@ function applySettings() {
 }
 
 function fillSettingsForm() {
-  for (const name of ['timerColor', 'textColor', 'backgroundColor', 'timerScale', 'background']) {
-    settingsForm.elements[name].value = state.settings[name];
+  for (const [name, value] of Object.entries(state.settings)) {
+    const field = settingsForm.elements[name];
+    if (!field) continue; // fireworks and sound have their own buttons
+    if (field.type === 'checkbox') field.checked = value;
+    else field.value = value;
   }
   syncFormDetails();
 }
 
 function syncFormDetails() {
-  $('#scale-output').textContent = `${state.settings.timerScale}%`;
+  $('#timer-scale-output').textContent = `${state.settings.timerScale}%`;
+  $('#text-scale-output').textContent = `${state.settings.textScale}%`;
   $('#photo-field').hidden = state.settings.background !== 'photo';
 }
 
@@ -237,12 +297,12 @@ function closePanel() {
   panel.hidden = true;
   document.body.classList.remove('panel-open');
   $('#open-panel').setAttribute('aria-expanded', 'false');
-  document.activeElement?.blur();
+  if (document.activeElement) document.activeElement.blur();
 }
 
-function toggleFullscreen() {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else document.documentElement.requestFullscreen();
+function enterFullscreen() {
+  closePanel();
+  document.documentElement.requestFullscreen();
 }
 
 let idleTimer;
@@ -253,8 +313,6 @@ function wakeControls() {
     if (panel.hidden) document.body.classList.add('idle');
   }, IDLE_MS);
 }
-
-// Browsers only allow sound after a click or key press
 
 function syncSoundHint() {
   $('#sound-hint').hidden = !state.settings.sound || sound.isUnlocked();
@@ -268,13 +326,21 @@ async function unlockSound() {
 
 // Keeps the TV or laptop from going to sleep before midnight
 
+let screenLock = null;
 async function keepScreenOn() {
-  if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+  if (state.phase === 'start' || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+  if (screenLock && !screenLock.released) return;
   try {
-    await navigator.wakeLock.request('screen');
+    screenLock = await navigator.wakeLock.request('screen');
   } catch (error) {
     console.warn('The screen may go to sleep', error);
   }
+}
+
+// Safari allows sound and the screen lock only from a tap, click or key press
+function handleGesture() {
+  unlockSound();
+  keepScreenOn();
 }
 
 // Family
@@ -316,8 +382,8 @@ function bindEvents() {
 
   settingsForm.addEventListener('submit', (event) => event.preventDefault());
   settingsForm.addEventListener('input', (event) => {
-    const { name, value } = event.target;
-    if (name) changeSettings({ [name]: value });
+    const { name, type, value, checked } = event.target;
+    if (name) changeSettings({ [name]: type === 'checkbox' ? checked : value });
   });
   $('#photo-input').addEventListener('change', (event) => usePhoto(event.target.files[0]));
 
@@ -325,8 +391,8 @@ function bindEvents() {
   $('#close-panel').addEventListener('click', closePanel);
   $('#toggle-fireworks').addEventListener('click', () => changeSettings({ fireworks: !state.settings.fireworks }));
   $('#toggle-sound').addEventListener('click', () => changeSettings({ sound: !state.settings.sound }));
-  $('#toggle-fullscreen').addEventListener('click', toggleFullscreen);
-  $('#toggle-fullscreen').hidden = !document.fullscreenEnabled;
+  $('#enter-fullscreen').addEventListener('click', enterFullscreen);
+  $('#enter-fullscreen').hidden = !document.fullscreenEnabled;
   $('#preview').addEventListener('click', startPreview);
   $('#stop-preview').addEventListener('click', () => {
     stopPreview();
@@ -338,17 +404,16 @@ function bindEvents() {
     fillSettingsForm();
   });
 
-  document.addEventListener('click', unlockSound);
+  document.addEventListener('click', handleGesture);
+  document.addEventListener('touchend', handleGesture); // iPhones send no click for taps on plain areas
   document.addEventListener('keydown', (event) => {
-    unlockSound();
+    handleGesture();
     wakeControls();
     if (event.key === 'Escape') closePanel();
   });
   document.addEventListener('pointermove', wakeControls);
   document.addEventListener('pointerdown', wakeControls);
-  document.addEventListener('visibilitychange', () => {
-    if (state.phase !== 'start') keepScreenOn();
-  });
+  document.addEventListener('visibilitychange', keepScreenOn);
 }
 
 buildSwatches();
